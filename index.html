@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>RTS Shuffleable Quiz — 132 Questions</title>
+<style>
+  :root{--bg:#f9f9fb;--card:#ffffff;--primary:#0b5ed7;--success:#198754;--warn:#d39e00;--danger:#dc3545;}
+  body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);margin:0;padding:24px; color:#111;}
+  .wrap{max-width:980px;margin:0 auto;}
+  .question{background:var(--card);padding:16px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.06);margin-bottom:18px;}
+  img{max-width:100%;border-radius:8px;display:block;margin-bottom:12px;border:1px solid #eee;}
+  .options{margin-top:8px;text-align:left;}
+  label.opt{display:block;padding:8px 10px;border-radius:8px;margin:6px 0;cursor:pointer;border:1px solid transparent;}
+  label.opt input{margin-right:10px;}
+  label.opt:hover{background:#fbfdff;border-color:#eef3ff;}
+  button.btn{background:var(--primary);color:white;border:none;padding:9px 14px;border-radius:8px;cursor:pointer;font-weight:700;}
+  button.btn.ghost{background:#6c757d;}
+  .result{margin-top:10px;font-weight:800;min-height:22px;}
+  .correct{color:var(--success);}
+  .partial{color:var(--warn);}
+  .incorrect{color:var(--danger);}
+  .correct-list{margin-top:8px;color:#444;font-size:14px;}
+  #calcWrap{text-align:center;margin-top:18px;}
+  #calculate{background:var(--success);color:white;padding:12px 18px;border-radius:8px;border:none;font-weight:800;cursor:pointer;}
+  #totalScore{text-align:center;margin-top:12px;font-weight:800;font-size:18px;}
+  footer.note{text-align:center;color:#666;margin-top:14px;font-size:13px;}
+  @media (max-width:640px){body{padding:12px}.question{padding:12px}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="quiz"></div>
+
+    <div id="calcWrap" style="display:block;">
+      <button id="calculate" onclick="calculateScore()">Calculate Total Score</button>
+      <div id="totalScore"></div>
+    </div>
+
+    <footer class="note">Each question locks after submission. Partial credit given when appropriate. Selecting any wrong option yields zero for that question.</footer>
+  </div>
+
+<script>
+const questions = [
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q1.PNG', options:['A','B','C','D'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q2.PNG', options:['A','B','C','D'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q3.PNG', options:['A','B','C','D'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q4.PNG', options:['A','B','C','D'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q5.PNG', options:['A','B','C','D'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q6.PNG', options:['A','B','C','D'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q7.PNG', options:['A','B','C','D'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q8.PNG', options:['A','B','C','D'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q9.PNG', options:['A','B','C','D'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q10.PNG', options:['A','B','C','D'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q11.PNG', options:['A','B','C','D'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a0q12.PNG', options:['A','B','C','D'], correct:['A','C']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a1q1.PNG', options:['A','B','C','D','E','F'], correct:['B','C','D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a1q2.PNG', options:['A','B','C','D','E'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a1q3.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a1q4.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a1q5.PNG', options:['A','B','C','D','E'], correct:['A','B','C','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a1q6.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a1q7.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a1q8.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a1q9.PNG', options:['A','B','C','D','E'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a1q10.PNG', options:['A','B','C','D','E'], correct:['A','D']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a2q1.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a2q2.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a2q3.PNG', options:['A','B','C','D','E'], correct:['A','C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a2q4.PNG', options:['A','B','C','D','E','F','G'], correct:['A','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a2q5.PNG', options:['A','B','C','D','E','F','G','H','I','J'], correct:['B','I']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a2q6.PNG', options:['A','B','C','D','E','F','G','H','I','J'], correct:['B','I']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a2q7.PNG', options:['A','B','C','D','E','F','G','H','I','J'], correct:['A','D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a2q8.PNG', options:['A','B','C','D','E'], correct:['A','C','D','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a2q9.PNG', options:['A','B','C','D','E','F','G','H'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a2q10.PNG', options:['A','B','C','D','E','F','G','H'], correct:['G']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a3q1.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a3q2.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a3q3.PNG', options:['A','B','C','D','E','F'], correct:['A','D','F']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a3q4.PNG', options:['A','B','C','D','E','F','G'], correct:['C','E','F','G']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a3q5.PNG', options:['A','B','C','D','E','F'], correct:['C','D','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a3q6.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a3q7.PNG', options:['A','B','C','D','E'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a3q8.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a3q9.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a3q10.PNG', options:['A','B','C','D','E'], correct:['A']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a4q1.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a4q2.PNG', options:['A','B','C','D','E','F'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a4q3.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a4q4.PNG', options:['A','B','C','D','E'], correct:['A','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a4q5.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a4q6.PNG', options:['A','B','C','D','E'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a4q7.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a4q8.PNG', options:['A','B','C','D','E','F'], correct:['A','B','F']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a4q9.PNG', options:['A','B','C','D','E','F'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a4q10.PNG', options:['A','B','C','D','E'], correct:['B']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a5q1.PNG', options:['A','B','C','D'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a5q2.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a5q3.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a5q4.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a5q5.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a5q6.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a5q7.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a5q8.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a5q9.PNG', options:['A','B','C','D','E'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a5q10.PNG', options:['A','B','C','D','E','F'], correct:['A','B','C']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a6q1.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a6q2.PNG', options:['A','B','C','D','E'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a6q3.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a6q4.PNG', options:['A','B','C','D','E','F'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a6q5.PNG', options:['A','B','C','D','E','F'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a6q6.PNG', options:['A','B','C','D','E','F'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a6q7.PNG', options:['A','B','C','D','E'], correct:['B','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a6q8.PNG', options:['A','B','C','D','E'], correct:['B','C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a6q9.PNG', options:['A','B','C','D','E'], correct:['A','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a6q10.PNG', options:['A','B','C','D','E'], correct:['B']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a7q1.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a7q2.PNG', options:['A','B','C','D','E'], correct:['C','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a7q3.PNG', options:['A','B','C','D','E'], correct:['C','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a7q4.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a7q5.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a7q6.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a7q7.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a7q8.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a7q9.PNG', options:['A','B','C','D','E','F'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a7q10.PNG', options:['A','B','C','D','E','F'], correct:['C']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a8q1.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a8q2.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a8q3.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a8q4.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a8q5.PNG', options:['A','B','C','D','E','F'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a8q6.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a8q7.PNG', options:['A','B','C','D','E'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a8q8.PNG', options:['A','B','C','D','E'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a8q9.PNG', options:['A','B','C','D','E'], correct:['A','C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a8q10.PNG', options:['A','B','C','D','E'], correct:['E']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a9q1.PNG', options:['A','B','C','D','E','F','G'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a9q2.PNG', options:['A','B','C','D','E','F','G'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a9q3.PNG', options:['A','B','C','D','E'], correct:['D','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a9q4.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a9q5.PNG', options:['A','B','C','D','E','F','G'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a9q6.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a9q7.PNG', options:['A','B','C','D','E','F','G'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a9q8.PNG', options:['A','B','C','D','E','F','G'], correct:['A','B','C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a9q9.PNG', options:['A','B','C','D','E','F','G'], correct:['G']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a9q10.PNG', options:['A','B','C','D','E','F','G'], correct:['D']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a10q1.PNG', options:['A','B','C','D','E','F'], correct:['F']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a10q2.PNG', options:['A','B','C','D','E','F','G'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a10q3.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a10q4.PNG', options:['A','B','C','D','E'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a10q5.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a10q6.PNG', options:['A','B','C','D','E'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a10q7.PNG', options:['A','B','C','D','E','F'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a10q8.PNG', options:['A','B','C','D','E'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a10q9.PNG', options:['A','B','C','D','E'], correct:['A','B','C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a10q10.PNG', options:['A','B','C','D','E','F','G'], correct:['F']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a11q1.PNG', options:['A','B','C','D','E'], correct:['A','B','C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a11q2.PNG', options:['A','B','C','D','E','F','G'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a11q3.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a11q4.PNG', options:['A','B','C','D','E'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a11q5.PNG', options:['A','B','C','D','E'], correct:['D']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a11q6.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a11q7.PNG', options:['A','B','C','D','E'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a11q8.PNG', options:['A','B','C','D','E'], correct:['D','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a11q9.PNG', options:['A','B','C','D','E'], correct:['A']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a11q10.PNG', options:['A','B','C','D','E'], correct:['C']},
+
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a12q1.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a12q2.PNG', options:['A','B','C','D','E'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a12q3.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a12q4.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a12q5.PNG', options:['A','B','C','D','E'], correct:['A','E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a12q6.PNG', options:['A','B','C','D','E'], correct:['E']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a12q7.PNG', options:['A','B','C','D','E','F','G'], correct:['A','B','C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a12q8.PNG', options:['A','B','C','D','E'], correct:['C']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a12q9.PNG', options:['A','B','C','D','E'], correct:['B']},
+      {image: 'https://storage.googleapis.com/swayam-node1-production.appspot.com/assets/img/noc25_cs156/a12q10.PNG', options:['A','B','C','D','E','F','G'], correct:['E','F','G']}
+];
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+// shuffle questions on each load
+shuffleArray(questions);
+
+let perQuestionScore = new Array(questions.length).fill(null);
+let answered = new Array(questions.length).fill(false);
+
+function renderQuiz() {
+  const container = document.getElementById('quiz');
+  container.innerHTML = '';
+  questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.id = 'qwrap' + i;
+
+    // build options HTML
+    const optionsHtml = q.options.map((opt, idx) =>
+      `<label class="opt"><input type="checkbox" name="q${i}" value="${opt}"> ${opt}</label>`
+    ).join('');
+
+    div.innerHTML = `
+      <img src="${q.image}" alt="Question ${i+1}">
+      <div class="options">${optionsHtml}</div>
+      <div style="margin-top:12px"><button class="btn" onclick="submitAnswer(${i})">Submit</button></div>
+      <div class="result" id="res${i}"></div>
+      <div class="correct-list" id="corr${i}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function submitAnswer(i) {
+  if (answered[i]) return;
+  const q = questions[i];
+  const selected = Array.from(document.querySelectorAll(`#qwrap${i} input[name=q${i}]:checked`)).map(el => el.value);
+  const res = document.getElementById('res' + i);
+  const corr = document.getElementById('corr' + i);
+
+  if (selected.length === 0) {
+    res.textContent = 'Please select at least one option.';
+    res.className = 'result incorrect';
+    return;
+  }
+
+  const correctSet = new Set(q.correct.map(x => x.toUpperCase()));
+  const selectedSet = new Set(selected.map(x => x.toUpperCase()));
+
+  let anyWrong = false;
+  for (const s of selectedSet) {
+    if (!correctSet.has(s)) { anyWrong = true; break; }
+  }
+
+  let score = 0;
+  if (!anyWrong) {
+    const numCorrectSelected = [...selectedSet].filter(s => correctSet.has(s)).length;
+    score = numCorrectSelected / correctSet.size;
+  } else {
+    score = 0;
+  }
+
+  perQuestionScore[i] = score;
+  answered[i] = true;
+
+  if (score === 1) {
+    res.innerHTML = '<span class="correct">✅ Correct</span>';
+    corr.innerHTML = '';
+  } else if (score > 0) {
+    res.innerHTML = `<span class="partial">⚠️ Partially Correct (${score.toFixed(2)})</span>`;
+    corr.innerHTML = 'Correct answer(s): ' + q.correct.join(', ');
+  } else {
+    res.innerHTML = '<span class="incorrect">❌ Incorrect</span>';
+    corr.innerHTML = 'Correct answer(s): ' + q.correct.join(', ');
+  }
+
+  // disable inputs for that question
+  document.querySelectorAll(`#qwrap${i} input[name=q${i}]`).forEach(el => el.disabled = true);
+  // disable submit button
+  const btn = document.querySelector(`#qwrap${i} button`);
+  if (btn) btn.disabled = true;
+}
+
+function calculateScore() {
+  let total = 0;
+  for (let i = 0; i < perQuestionScore.length; i++) {
+    const s = perQuestionScore[i];
+    if (s !== null) total += s;
+  }
+  document.getElementById('totalScore').textContent = `🏁 Total Score: ${total.toFixed(2)} / ${questions.length}`;
+  window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
